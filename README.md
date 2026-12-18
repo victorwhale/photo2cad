@@ -1,33 +1,51 @@
 # Photo2CAD
 
-[**Open the tracing studio**](https://victorwhale.github.io/photo2cad/) · [Download the source](https://github.com/victorwhale/photo2cad/archive/refs/heads/main.zip)
+[**Open the studio**](https://victorwhale.github.io/photo2cad/?v=0.2.0) · [Download the source](https://github.com/victorwhale/photo2cad/archive/refs/heads/main.zip)
 
-Turn a measured rectangle in a photograph into a front elevation. Mark its corners, trace windows and doors, then export an editable SVG or DXF in millimetres. Everything runs in your browser.
+Turn a photograph into editable SVG or DXF outlines in your browser. Open, drop or paste an image to see the first drawing. Your photos stay on your device.
 
-![Tracing three openings on an illustrated storefront and viewing the rectified drawing](demo.gif)
+![An Amsterdam facade, its automatically traced contours and a four-point perspective correction](demo.gif)
 
-## Try it in a minute
+The dimensions in the animation illustrate the controls. They are example values.
 
-1. Open a JPEG, PNG or WebP of a flat facade. The built-in shop is a synthetic illustration.
-2. Enter the measured width and height of a rectangular reference enclosing the openings.
-3. Click top left, top right, bottom right and bottom left on the image.
-4. Click two opposite corners per rectangular opening. Use Undo to adjust a point.
-5. Export the drawing. The reference and openings are separate closed polylines in DXF. SVG polygons have individual IDs.
+## Get a drawing
 
-## What is measured?
+1. Open a JPEG, PNG or WebP. Choose **Simple** for fewer lines or **Detailed** for finer edges. You can export immediately.
+2. To correct perspective, choose **Rectify** and mark the four corners of one upright rectangle in the photo. The order is flexible. Zoom with the buttons and drag to pan.
+3. For scale, enter the actual width and height of that rectangle in mm, cm or m. Both decimal points and commas work.
+4. Add a door or window by clicking two opposite corners. Drag the handles to adjust it. Turn off **Contours** for a clean drawing of the reference and manual openings.
+5. Export the drawing. The numbers and labels in the preview are guides. You can edit the underlying paths in a vector or CAD editor.
 
-The two reference dimensions come from you. The other dimensions are estimates from a planar homography calculated from four point pairs. This is a guided tracing tool. It does not infer scale from an unmeasured photo or detect objects automatically.
+Use **Undo** or **Redo** to revisit edits. Escape cancels a point or an unfinished frame. Completing a replacement frame clears the previous measurements and openings. Undo restores them.
 
-The drawing assumes that the openings are parallel to the reference axes and lie in the same plane. Recesses, lens distortion, an oblique angle or imprecise clicks can shift the result. Check all dimensions in the field before manufacturing anything.
+## Units and geometry
+
+| Input | SVG | DXF |
+| --- | --- | --- |
+| Photo or unmeasured frame | Pixels | Unitless drawing units |
+| Four corners and two measurements | Millimetres | Millimetres |
+
+A four-point homography maps a single plane to a rectangle. Before calibration the rectified dimensions are estimates in pixels. DXF uses open polylines on `CONTOURS` and closed polylines on `REFERENCE` and `OPENINGS`. SVG groups the polylines and gives each manual polygon its own ID.
+
+The tracer detects changes in brightness. Shadows, reflections and texture can produce extra lines. It has no knowledge of objects, real-world scale or depth. The working image for tracing is sampled at up to 900 pixels along its longest side. Use the handles to define the geometry you care about.
+
+Keep the camera level and use a flat surface. Openings should be aligned with the reference and on the same plane. Recesses, lens distortion and inaccurate clicks affect the results. Verify measurements on site before fabrication.
 
 ## Run locally
 
-Open `docs/index.html` in a browser, or serve the files from the repository root.
+Serve the files from the repository root and open [localhost](http://127.0.0.1:8080).
 
 ```sh
 python3 -m http.server 8080 --bind 127.0.0.1 --directory docs
 ```
 
-Open [localhost](http://127.0.0.1:8080). No upload, dependencies, sign-in or API key. Run the tests with Node 20+ using `node --test`.
+The studio has no runtime dependencies. Run geometry and tracing tests with Node 20 or later using `node --test`.
 
-MIT · [victorwhale](https://github.com/victorwhale)
+Optional browser checks use Playwright. With the local server running and Playwright installed, run `node checks/studio.cjs` for Chromium or `node checks/studio.cjs --webkit` for WebKit. Each run covers desktop and simulated touch input.
+
+
+## Credits
+
+The [Amsterdam facade photograph](https://commons.wikimedia.org/wiki/File:Old_stone_facade_with_gate_and_windows,_Amsterdam_old_city_-_free_photo,_Fons_Heijnsbroek.jpg) is by Fons Heijnsbroek, CC0, via Wikimedia Commons. The measured storefront example is an illustration.
+
+Code under MIT · [victorwhale](https://github.com/victorwhale)

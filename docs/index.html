@@ -1,33 +1,138 @@
 <!doctype html>
 <html lang="en">
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Photo2CAD · Planar tracing studio</title>
-<link rel="stylesheet" href="style.css">
-<header><h1><i>⌗</i> Photo2CAD</h1><span>01 &nbsp; / &nbsp; FACADE STUDIO</span><a href="https://github.com/victorwhale/photo2cad">GitHub ↗</a></header>
-<main>
-<section class="lead">
-<div><small>TRACE A SINGLE PLANE</small><h2>From perspective to plan.</h2></div>
-<div class="tools"><button id="sample">Load example</button><button id="upload" class="dark">Open photo ↗</button><input id="file" type="file" accept="image/png,image/jpeg,image/webp" hidden></div>
-</section>
-<section class="controls">
-<label>Width <input id="width" type="number" min="0.01" max="10000000" value="7200"> mm</label>
-<label>Height <input id="height" type="number" min="0.01" max="10000000" value="4200"> mm</label>
-<button id="reset">Set corners</button><button id="undo">Undo</button>
-</section>
-<p id="guide" role="status"></p>
-<div class="panes">
-<article>
-<div class="cap"><strong>01 &nbsp; Reference</strong><small id="kind">ILLUSTRATED SAMPLE</small></div>
-<div class="stage"><svg id="shot" xmlns="http://www.w3.org/2000/svg" aria-label="Select corners on the image"></svg></div>
-</article>
-<article>
-<div class="cap"><strong>02 &nbsp; Rectified drawing</strong><small id="count"></small></div>
-<div class="stage blue"><svg id="plan" xmlns="http://www.w3.org/2000/svg" aria-label="Plan preview"></svg></div>
-</article>
-</div>
-<section class="finish"><p id="sizes"></p><div class="tools"><button id="svg">↓ SVG</button><button id="dxf" class="dark">↓ DXF</button></div></section>
-<footer>Photos stay on this device. Use a flat, rectangular reference with known dimensions. Verify all inferred dimensions on site before fabrication.</footer>
-</main>
-<script src="geometry.js"></script><script src="studio.js"></script>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Photo2CAD · Vector studio</title>
+    <link rel="stylesheet" href="style.css?v=2" />
+  </head>
+  <body>
+    <header>
+      <div class="wrap bar">
+        <h1>
+          <svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true">
+            <rect width="32" height="32" rx="8" fill="#133837" />
+            <path d="M7 23 10 10 24 7 22 21Z" stroke="#a9f6be" fill="none" stroke-width="2" />
+            <path stroke="#fff" stroke-width="5" d="M10 10h.2M22 21h.2" />
+          </svg>
+          Photo2CAD
+        </h1>
+        <div class="tools">
+          <button id="lang">FR</button><a href="https://github.com/victorwhale/photo2cad">GitHub ↗</a>
+        </div>
+      </div>
+    </header>
+    <main class="wrap">
+      <section class="bar lead">
+        <div>
+          <h2 data-en="Turn a photo into a drawing." data-fr="De la photo au dessin."></h2>
+          <p
+            data-en="Automatic outlines, editable in SVG and DXF. Your image stays on this device."
+            data-fr="Contours automatiques modifiables en SVG et DXF. Ta photo reste sur cet appareil."
+          ></p>
+        </div>
+        <div class="tools">
+          <button id="sample" data-en="Measured example" data-fr="Exemple coté"></button>
+          <button id="upload" class="primary" data-en="Open a photo ↗" data-fr="Ouvrir une photo ↗"></button>
+          <input id="file" type="file" accept="image/*" hidden />
+        </div>
+      </section>
+      <section class="bar settings">
+        <div class="tools">
+          <button id="reset" data-en="Rectify · 4 points" data-fr="Redresser · 4 points"></button>
+          <button id="add" data-en="+ Opening" data-fr="+ Ouverture"></button>
+          <button id="undo" data-en="↶ Undo" data-fr="↶ Annuler"></button>
+          <button id="redo" data-en="↷ Redo" data-fr="↷ Rétablir"></button>
+        </div>
+        <div class="tools dim">
+          <label
+            ><span data-en="Width" data-fr="Largeur"></span
+            ><input id="width" inputmode="decimal" placeholder="—" autocomplete="off"
+          /></label>
+          <span>×</span>
+          <label
+            ><span data-en="Height" data-fr="Hauteur"></span
+            ><input id="height" inputmode="decimal" placeholder="—" autocomplete="off"
+          /></label>
+          <select id="unit" aria-label="Unit">
+            <option value="1">mm</option>
+            <option value="10">cm</option>
+            <option value="1000">m</option>
+          </select>
+        </div>
+      </section>
+      <div id="instruction" class="bar">
+        <span id="guide" role="status"></span
+        ><button hidden id="cancel" data-en="Cancel" data-fr="Abandonner"></button>
+      </div>
+      <div class="panes">
+        <article>
+          <div class="cap">
+            <h3 data-en="Source" data-fr="Photo"></h3>
+            <div class="tools zoom">
+              <button id="minus" aria-label="Zoom out">−</button>
+              <button id="fit" aria-label="Reset zoom">100%</button>
+              <button id="plus" aria-label="Zoom in">+</button>
+            </div>
+          </div>
+          <div class="stage" id="source">
+            <svg id="shot" xmlns="http://www.w3.org/2000/svg" aria-label="Photo">
+              <image id="image" x="0" y="0" />
+              <g id="overlay"></g>
+            </svg>
+          </div>
+          <div class="bar foot">
+            <span id="kind"></span
+            ><button
+              class="link"
+              id="photoExample"
+              data-en="Try photo example"
+              data-fr="Essayer la photo"
+            ></button>
+            <a
+              id="credit"
+              href="https://commons.wikimedia.org/wiki/File:Old_stone_facade_with_gate_and_windows,_Amsterdam_old_city_-_free_photo,_Fons_Heijnsbroek.jpg"
+              >Fons Heijnsbroek · CC0 ↗</a
+            >
+          </div>
+        </article>
+        <article>
+          <div class="cap">
+            <h3 data-en="Drawing" data-fr="Dessin"></h3>
+            <div class="tools">
+              <label
+                ><input id="auto" type="checkbox" checked /><span data-en="Contours" data-fr="Contours"></span
+              ></label>
+              <select id="detail" aria-label="Detail">
+                <option value="0" data-en="Simple" data-fr="Épuré"></option>
+                <option value="1" selected data-en="Balanced" data-fr="Normal"></option>
+                <option value="2" data-en="Detailed" data-fr="Détaillé"></option>
+              </select>
+            </div>
+          </div>
+          <div class="stage blue">
+            <svg id="plan" xmlns="http://www.w3.org/2000/svg" aria-label="Vector preview"></svg>
+          </div>
+          <div class="bar foot"><span id="count"></span><strong id="scale"></strong></div>
+        </article>
+      </div>
+      <section class="bar finish">
+        <div>
+          <strong id="output"></strong>
+          <p id="notice"></p>
+        </div>
+        <div class="tools">
+          <button id="svg">↓ SVG</button><button id="dxf" class="primary">↓ DXF</button>
+        </div>
+      </section>
+      <div id="sizes"></div>
+      <footer
+        data-en="Trace one flat surface. Depth, lens distortion and imprecise clicks affect estimates. Verify dimensions on site before fabrication."
+        data-fr="Travaille sur une surface plane. Le relief, l’objectif et la précision des clics influencent les estimations. Vérifie les cotes sur place avant fabrication."
+      ></footer>
+    </main>
+    <script src="geometry.js?v=2"></script>
+    <script src="trace.js?v=2"></script>
+    <script src="studio.js?v=2"></script>
+  </body>
 </html>
