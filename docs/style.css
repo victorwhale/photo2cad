@@ -1,0 +1,23 @@
+*{box-sizing:border-box}body{margin:0;background:#f6f5f0;color:#172d32;font:16px/1.5 system-ui,sans-serif}
+header,section,.tools,.cap{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header{height:74px;padding:0 5%;border-bottom:1px solid #d5dad6}header span,small{font:600 11px/1.5 ui-monospace,Menlo,monospace;letter-spacing:1.35px}
+header span{margin-left:22px;color:#516160}a{margin-left:auto;color:inherit;text-decoration:none;font-weight:600}
+h1{font-size:21px;letter-spacing:-.7px}i{font-style:normal;background:#173337;color:#b9faaf;display:inline-grid;place-items:center;width:34px;height:34px;border-radius:8px;margin-right:6px}
+main{width:90%;max-width:1512px;margin:36px auto}.lead,.finish,.cap{justify-content:space-between}
+h2{font-size:clamp(30px,3.8vw,60px);letter-spacing:-.055em;font-weight:550;line-height:1.14;margin:6px 0}
+button,input{color:inherit;font:600 14px system-ui;background:transparent;border:1px solid #b3bebb;border-radius:8px;padding:11px 16px}
+button{cursor:pointer}button:enabled:hover{border-color:#0f654a;background:#cff6ca;color:#172d32}button:disabled{opacity:.38;cursor:default}
+.dark{color:white;background:#143937;border-color:#143937}
+.controls{margin-top:24px;padding-top:20px;border-top:1px solid #d5dad6}
+label{color:#516160;font-size:14px}input{width:106px;background:white;padding:10px;margin:0 3px;color:#172d32}
+#reset{margin-left:auto}#guide{background:#e2ecdf;padding:12px 18px;font-size:15px;border-radius:8px}
+.panes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+article{border:1px solid #ced4d0;border-radius:14px;overflow:hidden;background:white}
+.cap{padding:14px 18px;gap:5px}.cap small{color:#567073;letter-spacing:.6px}
+.stage{aspect-ratio:1.55;background:#cec4b0;display:grid;place-items:center}
+.stage svg{width:100%;height:100%;max-height:46vh;display:block}
+#shot{cursor:crosshair;touch-action:manipulation}
+.blue{background-color:#11344d;background-image:linear-gradient(#c0e0fc0e 1px,transparent 1px),linear-gradient(90deg,#c0e0fc0e 1px,transparent 1px);background-size:22px 22px}
+.finish{margin:16px 0}#sizes{font:13px/1.5 ui-monospace,Menlo,monospace;max-width:72%;overflow-wrap:anywhere}
+footer{padding-top:16px;border-top:1px solid #d5dad6;color:#536663;font-size:13px}
+@media(max-width:800px){header span{display:none}.panes{grid-template-columns:1fr}#reset{margin-left:0}main{margin:20px auto}.controls{gap:8px}#sizes{max-width:100%}input{width:84px}.stage svg{max-height:none}.lead{gap:14px}}

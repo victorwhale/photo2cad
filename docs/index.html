@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Photo2CAD · Planar tracing studio</title>
+<link rel="stylesheet" href="style.css">
+<header><h1><i>⌗</i> Photo2CAD</h1><span>01 &nbsp; / &nbsp; FACADE STUDIO</span><a href="https://github.com/victorwhale/photo2cad">GitHub ↗</a></header>
+<main>
+<section class="lead">
+<div><small>TRACE A SINGLE PLANE</small><h2>From perspective to plan.</h2></div>
+<div class="tools"><button id="sample">Load example</button><button id="upload" class="dark">Open photo ↗</button><input id="file" type="file" accept="image/png,image/jpeg,image/webp" hidden></div>
+</section>
+<section class="controls">
+<label>Width <input id="width" type="number" min="0.01" max="10000000" value="7200"> mm</label>
+<label>Height <input id="height" type="number" min="0.01" max="10000000" value="4200"> mm</label>
+<button id="reset">Set corners</button><button id="undo">Undo</button>
+</section>
+<p id="guide" role="status"></p>
+<div class="panes">
+<article>
+<div class="cap"><strong>01 &nbsp; Reference</strong><small id="kind">ILLUSTRATED SAMPLE</small></div>
+<div class="stage"><svg id="shot" xmlns="http://www.w3.org/2000/svg" aria-label="Select corners on the image"></svg></div>
+</article>
+<article>
+<div class="cap"><strong>02 &nbsp; Rectified drawing</strong><small id="count"></small></div>
+<div class="stage blue"><svg id="plan" xmlns="http://www.w3.org/2000/svg" aria-label="Plan preview"></svg></div>
+</article>
+</div>
+<section class="finish"><p id="sizes"></p><div class="tools"><button id="svg">↓ SVG</button><button id="dxf" class="dark">↓ DXF</button></div></section>
+<footer>Photos stay on this device. Use a flat, rectangular reference with known dimensions. Verify all inferred dimensions on site before fabrication.</footer>
+</main>
+<script src="geometry.js"></script><script src="studio.js"></script>
+</html>
