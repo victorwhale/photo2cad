@@ -314,6 +314,10 @@ function drawPlan() {
   }
   drawing = lines.length || frame || shapes.length ? [w, h, shapes, lines, metric, frame] : null
   el('svg').disabled = el('dxf').disabled = !drawing
+  el('pascal').disabled = !drawing || !metric
+  el('pascal').title = metric
+    ? ''
+    : tr('Set four corners and two measurements first.', 'Place d’abord quatre coins et deux mesures.')
   if (!drawing && !el('auto').checked) {
     el('notice').textContent = tr(
       'Enable contours or draw an opening to export.',
@@ -655,7 +659,7 @@ async function load(url, kind) {
         shapes: [
           [44, 122, 278, 356],
           [315, 122, 443, 420],
-          [479, 122, 676, 356],
+          [479, 122, 695, 356],
         ].map(([x, y, u, v]) => rect([x / 720, y / 420], [u / 720, v / 420])),
       }
     : { corners: [], shapes: [] }
@@ -693,14 +697,17 @@ document.addEventListener('drop', (e) => {
 document.addEventListener('paste', (e) => {
   if (e.clipboardData.files.length) upload(e.clipboardData.files[0])
 })
-for (const [kind, make] of Object.entries({ svg, dxf })) {
+const formats = {
+  svg: { make: svg, type: 'image/svg+xml', name: 'facade-{unit}.svg' },
+  dxf: { make: dxf, type: 'application/dxf', name: 'facade-{unit}.dxf' },
+  pascal: { make: pascal, type: 'application/json', name: 'facade-pascal.json' },
+}
+for (const [kind, { make, type, name }] of Object.entries(formats)) {
   el(kind).onclick = () => {
     if (!drawing) return
     const a = document.createElement('a')
-    a.download = 'facade-' + (drawing[4] ? 'mm' : 'px') + '.' + kind
-    a.href = URL.createObjectURL(
-      new Blob([make(...drawing)], { type: kind === 'svg' ? 'image/svg+xml' : 'application/dxf' }),
-    )
+    a.download = name.replace('{unit}', drawing[4] ? 'mm' : 'px')
+    a.href = URL.createObjectURL(new Blob([make(...drawing)], { type }))
     document.body.append(a)
     a.click()
     a.remove()

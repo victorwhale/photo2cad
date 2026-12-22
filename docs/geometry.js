@@ -175,4 +175,55 @@ function dxf(w, h, shapes, lines = [], metric = true, frame = true) {
   for (const s of lines) polyline(s, 'CONTOURS', false)
   return [...pairs, 0, 'ENDSEC', 0, 'EOF', ''].join('\r\n')
 }
-if (typeof module !== 'undefined') module.exports = { calibrate, rect, svg, dxf, dimension, orderCorners }
+
+/* A scene for the Pascal editor: one wall in metres, seen from its exterior side. */
+const GROUND_TOLERANCE = 0.02
+function pascal(w, h, shapes) {
+  const metres = (n) => fmt(n / 1000)
+  const node = (id, type, parentId, rest) => ({
+    object: 'node',
+    id,
+    type,
+    parentId,
+    visible: true,
+    metadata: {},
+    ...rest,
+  })
+  const openings = shapes.map(([[x0, y0], , [x1, y1]], i) => {
+    // An opening that reaches the ground is a door, any other one a window.
+    const door = h - y1 <= h * GROUND_TOLERANCE
+    const bottom = door ? h : y1
+    const type = door ? 'door' : 'window'
+    return node(type + '_' + (i + 1), type, 'wall_facade', {
+      wallId: 'wall_facade',
+      position: [metres((x0 + x1) / 2), metres(h - (y0 + bottom) / 2), 0],
+      width: metres(x1 - x0),
+      height: metres(bottom - y0),
+    })
+  })
+  const nodes = [
+    node('site_facade', 'site', null, { children: ['building_facade'] }),
+    node('building_facade', 'building', 'site_facade', { children: ['level_facade'] }),
+    node('level_facade', 'level', 'building_facade', {
+      children: ['wall_facade'],
+      level: 0,
+      height: metres(h),
+    }),
+    node('wall_facade', 'wall', 'level_facade', {
+      children: openings.map((opening) => opening.id),
+      start: [0, 0],
+      end: [metres(w), 0],
+      height: metres(h),
+      frontSide: 'exterior',
+      backSide: 'interior',
+    }),
+    ...openings,
+  ]
+  return JSON.stringify(
+    { nodes: Object.fromEntries(nodes.map((n) => [n.id, n])), rootNodeIds: ['site_facade'] },
+    null,
+    2,
+  )
+}
+if (typeof module !== 'undefined')
+  module.exports = { calibrate, rect, svg, dxf, pascal, dimension, orderCorners }
