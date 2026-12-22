@@ -70,9 +70,15 @@ async function run() {
           assert.ok(contents.includes('<polyline'))
         }
       }
+      assert.equal(await p.isDisabled('#pascal'), true)
       if (!mobile) for (const kind of ['svg', 'dxf']) await download(kind, 'px')
       await p.click('#sample')
       await p.waitForFunction(() => document.querySelectorAll('#plan polygon').length === 4)
+      const saved = p.waitForEvent('download')
+      await p.click('#pascal')
+      const scene = JSON.parse(require('node:fs').readFileSync(await (await saved).path(), 'utf8'))
+      assert.deepEqual(scene.nodes.wall_facade.children, ['window_1', 'door_2', 'window_3'])
+      assert.deepEqual(scene.nodes.wall_facade.end, [7.2, 0])
       await click(12, 40)
       assert.equal(await figures(), 4)
       assert.equal(await p.isDisabled('#dxf'), false)

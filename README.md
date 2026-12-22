@@ -18,6 +18,19 @@ The dimensions in the animation illustrate the controls. They are example values
 
 Use **Undo** or **Redo** to revisit edits. Escape cancels a point or an unfinished frame. Completing a replacement frame clears the previous measurements and openings. Undo restores them.
 
+## Continue in 3D
+
+**Pascal scene** turns the measured facade into a wall for [Pascal](https://github.com/pascalorg/editor), the open source building editor. In Pascal, open **Settings → Scene → Load build** and pick the file.
+
+![The measured example in Photo2CAD, then the same wall with its two windows and its door in Pascal](pascal.png)
+
+- An opening that reaches the bottom of the frame becomes a door. The others become windows.
+- The button needs four corners and two measurements. Traced contours are not included.
+- Loading a build replaces the current scene, so start from a new project.
+- Wall thickness, frames and glazing are Pascal's defaults. A photo cannot tell them.
+
+The picture uses the illustrated example and its sample dimensions.
+
 ## Units and geometry
 
 | Input | SVG | DXF |
